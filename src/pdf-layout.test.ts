@@ -37,6 +37,7 @@ describe("contrat de présentation PDF commun", () => {
     expect(pied).toContain("TVA FR00");
     expect(pied).toContain("2 / 3");
     expect(pied).toContain("https://hallucinecran.de");
+    expect(JSON.stringify(appliquerMiseEnPagePdf(source, { site: "hallucinecran.uk" }).footer(1, 1, taille))).toContain("https://hallucinecran.uk");
     expect(pied).not.toContain("ANCIEN PIED");
     expect(JSON.stringify(appliquerMiseEnPagePdf(source, { site: "evil.invalid" }).footer(1, 1, taille))).toContain("https://hallucinecran.fr");
     expect(JSON.stringify(appliquerMiseEnPagePdf(source, { site: "evil.invalid" }).footer(1, 1, taille))).not.toContain("evil.invalid");

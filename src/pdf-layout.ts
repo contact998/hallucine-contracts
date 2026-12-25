@@ -43,7 +43,7 @@ export function appliquerMiseEnPagePdf<T extends object>(definition: T, contexte
   const sousTitre = texteCourt(contexte.sousTitre, 112);
   const identite = texteCourt(contexte.identite, 150) || "HALLUCINE";
   const mentions = (contexte.pied ?? []).map(s => s.trim()).filter(Boolean);
-  const site = contexte.site && /^hallucinecran\.(fr|com|de|es|it|pt)$/.test(contexte.site) ? contexte.site : "hallucinecran.fr";
+  const site = contexte.site && /^hallucinecran\.(fr|com|de|es|it|pt|uk)$/.test(contexte.site) ? contexte.site : "hallucinecran.fr";
   const lignesPied = [...new Set([identite, ...mentions, site])];
   const c = CHARTE_PDF;
   // Estimation conservatrice pour la largeur minimale A4 portrait : un pied
