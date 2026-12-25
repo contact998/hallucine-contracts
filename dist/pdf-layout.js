@@ -10,6 +10,26 @@ export const CHARTE_PDF = Object.freeze({
     police: "Roboto", hauteurEntete: 70, hauteurPied: 66,
 });
 export const MARGES_PDF = [42, 84, 42, 66];
+/** Roboto embarquée ne couvre pas l’espace fine insécable U+202F. Adapter
+ * uniquement la présentation à U+00A0 (insécable également), jamais les données
+ * métier. Les fonctions pdfmake, buffers et objets non simples restent intacts.
+ * Aucun objet source n'est modifié.
+ */
+export function normaliserTypographiePdf(valeur) {
+    if (typeof valeur === "string")
+        return valeur.replace(/\u202f/g, "\u00a0");
+    if (Array.isArray(valeur)) {
+        const copie = valeur.map(v => normaliserTypographiePdf(v));
+        return (copie.some((v, i) => v !== valeur[i]) ? copie : valeur);
+    }
+    if (valeur && typeof valeur === "object" && Object.getPrototypeOf(valeur) === Object.prototype) {
+        const entrees = Object.entries(valeur);
+        const copie = entrees.map(([k, v]) => [k, normaliserTypographiePdf(v)]);
+        if (copie.some(([, v], i) => v !== entrees[i][1]))
+            return Object.fromEntries(copie);
+    }
+    return valeur;
+}
 function texteCourt(value, limite) {
     if (typeof value !== "string")
         return "";
@@ -26,6 +46,8 @@ function valeurObjet(value) {
  * Les originaux importés ou assemblés ne passent pas par ce décorateur.
  */
 export function appliquerMiseEnPagePdf(definition, contexte = {}) {
+    definition = normaliserTypographiePdf(definition);
+    contexte = normaliserTypographiePdf(contexte);
     const d = definition;
     const info = valeurObjet(d.info);
     const titre = texteCourt(contexte.titre ?? info.title, 112);

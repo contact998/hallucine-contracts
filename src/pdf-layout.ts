@@ -21,6 +21,25 @@ export type ContexteMiseEnPagePdf = {
 };
 type TaillePage = { width: number; height: number };
 
+/** Roboto embarquée ne couvre pas l’espace fine insécable U+202F. Adapter
+ * uniquement la présentation à U+00A0 (insécable également), jamais les données
+ * métier. Les fonctions pdfmake, buffers et objets non simples restent intacts.
+ * Aucun objet source n'est modifié.
+ */
+export function normaliserTypographiePdf<T>(valeur: T): T {
+  if (typeof valeur === "string") return valeur.replace(/\u202f/g, "\u00a0") as T;
+  if (Array.isArray(valeur)) {
+    const copie = valeur.map(v => normaliserTypographiePdf(v));
+    return (copie.some((v, i) => v !== valeur[i]) ? copie : valeur) as T;
+  }
+  if (valeur && typeof valeur === "object" && Object.getPrototypeOf(valeur) === Object.prototype) {
+    const entrees = Object.entries(valeur);
+    const copie = entrees.map(([k, v]) => [k, normaliserTypographiePdf(v)] as const);
+    if (copie.some(([, v], i) => v !== entrees[i][1])) return Object.fromEntries(copie) as T;
+  }
+  return valeur;
+}
+
 function texteCourt(value: unknown, limite: number): string {
   if (typeof value !== "string") return "";
   const texte = value.replace(/\s+/g, " ").trim();
@@ -37,6 +56,8 @@ function valeurObjet(value: unknown): Record<string, unknown> {
  * Les originaux importés ou assemblés ne passent pas par ce décorateur.
  */
 export function appliquerMiseEnPagePdf<T extends object>(definition: T, contexte: ContexteMiseEnPagePdf = {}): T {
+  definition = normaliserTypographiePdf(definition);
+  contexte = normaliserTypographiePdf(contexte);
   const d = definition as Record<string, unknown>;
   const info = valeurObjet(d.info);
   const titre = texteCourt(contexte.titre ?? info.title, 112);

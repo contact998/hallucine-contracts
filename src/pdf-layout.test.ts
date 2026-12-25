@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appliquerMiseEnPagePdf, CHARTE_PDF, MARGES_PDF } from "./pdf-layout.js";
+import { appliquerMiseEnPagePdf, normaliserTypographiePdf, CHARTE_PDF, MARGES_PDF } from "./pdf-layout.js";
 
 type Cadre = (_p: number, _t: number, taille: { width: number; height: number }) => unknown;
 type DefinitionTest = {
@@ -41,6 +41,14 @@ describe("contrat de présentation PDF commun", () => {
     expect(pied).not.toContain("ANCIEN PIED");
     expect(JSON.stringify(appliquerMiseEnPagePdf(source, { site: "evil.invalid" }).footer(1, 1, taille))).toContain("https://hallucinecran.fr");
     expect(JSON.stringify(appliquerMiseEnPagePdf(source, { site: "evil.invalid" }).footer(1, 1, taille))).not.toContain("evil.invalid");
+  });
+  it("conserve les espaces insécables dans le rendu sans modifier les données métier", () => {
+    const original = { content: [{ text: "7\u202f700 €" }] };
+    const rendu = appliquerMiseEnPagePdf(original);
+    expect(rendu.content[0].text).toBe("7\u00a0700 €");
+    expect(original.content[0].text).toBe("7\u202f700 €");
+    const callback = () => "test";
+    expect(normaliserTypographiePdf(callback)).toBe(callback);
   });
   it("réserve une zone plus grande pour les longues mentions légales", () => {
     const d = appliquerMiseEnPagePdf(source, { pied: ["une mention légale ".repeat(30)] });
