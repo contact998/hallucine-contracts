@@ -38,3 +38,7 @@ Toute nouvelle route publique s'ajoute ici — c'est la carte de la frontière.
 > producteur (schéma strict, `leadV1ProducteurSchema`, avant envoi), le **CRM**
 > le consommateur (schéma tolérant, `leadV1ConsommateurSchema`) — un lead refusé
 > est un client perdu, la tolérance y est vitale.
+
+## Contrat de présentation PDF
+
+`@hallucine/contracts/pdf-layout` fournit la charte et le cadre communs des PDF natifs du CRM et du site : logo public, couleurs, marges, en-tête, pied et pagination. Aucune donnée métier ni dépendance au moteur ; seul pdfmake compose les documents. Les consommateurs construisent exclusivement le contenu métier, puis appliquent `appliquerMiseEnPagePdf` avant leur rendu. Les PDF reçus/signés/archivés restent intacts. La police canonique est Roboto, avec une police embarquée de secours si une écriture n'est pas couverte. Le logo est celui du site public, pas une donnée client.
